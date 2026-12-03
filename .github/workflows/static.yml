@@ -1,8 +1,9 @@
 name: Publish FPV Frontline Web
 on:
-  release:
-    types: [published]
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/static.yml]
 permissions:
   contents: read
   pages: write
@@ -11,16 +12,13 @@ concurrency:
   group: pages
   cancel-in-progress: false
 jobs:
-  deploy:
-    if: github.event_name == 'workflow_dispatch' || github.event.release.tag_name == 'v0.2.0-preview'
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
     runs-on: ubuntu-latest
     steps:
-      - name: Download validated Web build
+      - name: Download verified Web release
         run: |
           curl --fail --location --retry 3 --output game.zip https://github.com/saveliikhubenov-creator/fpv-frontline/releases/download/v0.2.0-preview/FPV-Frontline-0.2.0-preview-Web.zip
+          echo "fd34c136569c8dcbf17b965af56f8b9f7568866fb730650c826a7e25452448cf  game.zip" | sha256sum --check
           mkdir site
           unzip -q game.zip -d site
           test -f site/index.html
@@ -28,6 +26,15 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Allow artifact metadata to become visible
+        run: sleep 10
       - name: Deploy game
         id: deployment
         uses: actions/deploy-pages@v5
