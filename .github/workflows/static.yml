@@ -17,8 +17,8 @@ jobs:
     steps:
       - name: Download verified Web release
         run: |
-          curl --fail --location --retry 3 --output game.zip https://github.com/saveliikhubenov-creator/fpv-frontline/releases/download/v0.2.0-preview/FPV-Frontline-0.2.0-preview-Web.zip
-          echo "fd34c136569c8dcbf17b965af56f8b9f7568866fb730650c826a7e25452448cf  game.zip" | sha256sum --check
+          curl --fail --location --retry 3 --output game.zip https://github.com/saveliikhubenov-creator/fpv-frontline/releases/download/v0.3.0-preview/FPV-Frontline-0.3.0-preview-Web.zip
+          echo "dfd827bd4ef21c66af6d62994a6f45d7472e0758e6bbd2d6059a1ab87bda4d3e  game.zip" | sha256sum --check
           mkdir site
           unzip -q game.zip -d site
           test -f site/index.html
